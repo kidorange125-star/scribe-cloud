@@ -42,3 +42,6 @@ next-env.d.ts
 
 .vercel
 .env*
+
+# the template is safe to publish (no values)
+!.env.example

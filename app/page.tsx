@@ -1,5 +1,8 @@
 import Link from "next/link";
 
+const REPO = "https://gitlab.com/kidorange125/scribe";
+const CLOUD_REPO = "https://gitlab.com/kidorange125/scribe-cloud";
+
 export default function Landing() {
   const requiresPlus = process.env.WEB_ACCESS_REQUIRES_PLUS === "true";
 
@@ -17,9 +20,9 @@ export default function Landing() {
         <Link className="btn primary" href="/app">
           Open your notes
         </Link>
-        <Link className="btn" href="#download">
+        <a className="btn" href={REPO} target="_blank" rel="noreferrer">
           Get the desktop app
-        </Link>
+        </a>
       </div>
 
       <section className="block">
@@ -40,34 +43,53 @@ export default function Landing() {
       <section className="block" id="download">
         <h2>The desktop app</h2>
         <p className="body">
-          Scribe is a Tauri app for Windows. There is no published installer yet — build
-          it from the repo:
+          Windows, built with Tauri. There is no signed installer yet, so you build it
+          yourself — it needs{" "}
+          <a href="https://rustup.rs" target="_blank" rel="noreferrer">
+            Rust
+          </a>{" "}
+          and Node:
         </p>
-        <pre>{`git clone <your-repo> scribe
+        <pre>{`git clone ${REPO}.git
 cd scribe
 npm install
 npm run tauri build`}</pre>
         <p className="body">
-          It works completely offline and with no account. Sync, the assistant and this
-          web view are all opt-in extras.
+          The binary lands in <code>src-tauri/target/release/scribe.exe</code>. It works
+          completely offline and with no account — sync, the assistant and this web view
+          are all opt-in extras.
         </p>
+        <div className="row" style={{ marginTop: 18 }}>
+          <a className="btn" href={REPO} target="_blank" rel="noreferrer">
+            Source on GitLab
+          </a>
+        </div>
       </section>
 
       <section className="block">
         <h2>Run this yourself</h2>
         <p className="body">
-          Access anywhere is just this Next.js app talking to the same API. Clone{" "}
-          <code>scribe-cloud</code>, point it at your own Postgres and S3-compatible
-          bucket, and leave <code>WEB_ACCESS_REQUIRES_PLUS</code> unset — no tier check,
-          no subscription, your data on your own infrastructure.
+          Access anywhere is just this Next.js app talking to the same API. Point it at
+          your own Postgres and S3-compatible bucket, leave{" "}
+          <code>WEB_ACCESS_REQUIRES_PLUS</code> unset, and there is no tier check at all
+          — no subscription, your data on your own infrastructure.
         </p>
-        <pre>{`npm install
+        <pre>{`git clone ${CLOUD_REPO}.git
+cd scribe-cloud
+npm install
+cp .env.example .env.local     # fill it in
 node scripts/migrate.mjs
-npm run dev        # http://localhost:3000/app`}</pre>
+npm run dev                    # http://localhost:3000/app`}</pre>
         <p className="body">
-          Point the desktop app at it by changing the server field under Settings →
-          Account. The paid part is the hosting, never the software.
+          Then point the desktop app at it: Settings → Account → Server. Or skip the
+          server entirely and sync straight to a bucket you own, under Settings → Your
+          own storage. The paid part is the hosting, never the software.
         </p>
+        <div className="row" style={{ marginTop: 18 }}>
+          <a className="btn" href={CLOUD_REPO} target="_blank" rel="noreferrer">
+            Backend source on GitLab
+          </a>
+        </div>
       </section>
     </main>
   );

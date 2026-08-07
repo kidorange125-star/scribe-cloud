@@ -60,6 +60,21 @@ export async function PUT(req: Request, ctx: { params: Promise<{ id: string }> }
   const title = (body.title ?? "untitled").slice(0, 200);
   const bytes = Buffer.byteLength(text, "utf8");
 
+  // `id` is the primary key, so an upsert keyed on it alone would reach across
+  // accounts. Refuse anything this account does not own, before touching a row.
+  const owner = (await sql`select account_id from notes where id = ${id}`) as {
+    account_id: string;
+  }[];
+  if (owner[0] && owner[0].account_id !== account.id) {
+    return json(
+      {
+        error: "That note id belongs to another account.",
+        code: "not_yours",
+      },
+      409
+    );
+  }
+
   const existing = await load(account.id, id);
 
   if (existing && !existing.deleted) {
@@ -110,10 +125,14 @@ export async function PUT(req: Request, ctx: { params: Promise<{ id: string }> }
     on conflict (id) do update
       set title = excluded.title, bytes = excluded.bytes, r2_key = excluded.r2_key,
           device_id = excluded.device_id, deleted = false, updated_at = now()
+      where notes.account_id = excluded.account_id
   `;
 
   const saved = await load(account.id, id);
-  return json({ id, updatedAt: Math.round(Number(saved!.updated_at_ms)), bytes });
+  if (!saved) {
+    return fail("That note could not be saved.", 500);
+  }
+  return json({ id, updatedAt: Math.round(Number(saved.updated_at_ms)), bytes });
 }
 
 export async function DELETE(req: Request, ctx: { params: Promise<{ id: string }> }) {

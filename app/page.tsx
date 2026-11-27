@@ -1,7 +1,7 @@
 import Link from "next/link";
 
-const REPO = "https://gitlab.com/kidorange125/scribe";
-const CLOUD_REPO = "https://gitlab.com/kidorange125/scribe-cloud";
+const REPO = "https://github.com/kidorange125-star/scribe";
+const CLOUD_REPO = "https://github.com/kidorange125-star/scribe-cloud";
 
 export default function Landing() {
   const requiresPlus = process.env.WEB_ACCESS_REQUIRES_PLUS === "true";
@@ -61,7 +61,7 @@ npm run tauri build`}</pre>
         </p>
         <div className="row" style={{ marginTop: 18 }}>
           <a className="btn" href={REPO} target="_blank" rel="noreferrer">
-            Source on GitLab
+            Source on GitHub
           </a>
         </div>
       </section>
@@ -87,7 +87,7 @@ npm run dev                    # http://localhost:3000/app`}</pre>
         </p>
         <div className="row" style={{ marginTop: 18 }}>
           <a className="btn" href={CLOUD_REPO} target="_blank" rel="noreferrer">
-            Backend source on GitLab
+            Backend source on GitHub
           </a>
         </div>
       </section>
